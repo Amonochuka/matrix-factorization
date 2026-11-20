@@ -1,0 +1,7 @@
+data/*.dat
+processed/*.csv
+reports/*
+!reports/.gitkeep
+__pycache__/
+*.py[cod]
+.venv/
