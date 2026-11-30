@@ -24,6 +24,8 @@ Six logical commits, dated 20–24 Nov 2026 as requested:
 
 The dates are git author/committer metadata only; they do not change when the work actually happened.
 
+PMF model and training pipeline (commits e07db4a, 8b2118b) – PMF RMSE 0.8888 vs SVD 0.8981 (1.04% improvement).
+
 ## Stage 1 details
 1. **Data loading** — `utils/data_loader.py`: downloads MovieLens 1M, parses `::`-separated files with latin-1 encoding, coerces numeric columns, drops nulls, validates rating range 1–5.
 2. **Preprocessing** — `utils/matrix_creation.py`:
@@ -48,7 +50,7 @@ These artifacts exist locally but are **not committed** — `.gitignore` exclude
 - `utils/recommendation.py`: `attach_context()`, `generate_recommendations(user_id, model, top_n=10)`, `top_rated_movies()`, `compare_user_predictions()`, `popular_movies()`.
 
 ## Remaining work
-1. **PMF stage (date 26 Nov):** finish PMF training pipeline, convergence plot `reports/pmf_convergence.png`, save `reports/pmf_factors/U.npy`, `V.npy`, update `reports/model_metrics.json` with `PMF_RMSE` and `PMF_vs_SVD_improvement_%`.
+1. **PMF stage – completed** (RMSE 0.8888, 1.04% better than SVD).
 2. **Comparison + recommendations (date 28 Nov):** `predicted_vs_actual.png`, `rmse_comparison.png`, `user_comparison.png`, `top_recommendations.png`, `reports/user_<id>_recommendations.csv` for evaluated users.
 3. **Dashboard + docs (date 30 Nov):** `app.py` (`streamlit run app.py`) with user ID input, top-rated movies, both models' recommendations, visual comparison, search bar, "surprise me", error handling; `Movie_Recommender_System.ipynb`; full `README.md` breakdown.
 
