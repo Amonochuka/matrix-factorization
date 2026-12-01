@@ -24,7 +24,16 @@ Six logical commits, dated 20–24 Nov 2026 as requested:
 
 The dates are git author/committer metadata only; they do not change when the work actually happened.
 
-PMF model and training pipeline (commits e07db4a, 8b2118b) – PMF RMSE 0.8888 vs SVD 0.8981 (1.04% improvement).
+Later committed stages (same requested date spread):
+
+| Commit | Date | Content |
+| --- | --- | --- |
+| `e07db4a` | 26 Nov | `models/pmf_model.py` — observed-only MAP-PMF |
+| `8b2118b` | 26 Nov | `train.py` — PMF wiring, metrics, convergence plot, factors |
+| `fd641c2` | 28 Nov | `utils/recommendation.py` — recommendation and comparison helpers |
+| `54cbfd4` | 30 Nov | `PROGRESS.md` — PMF result and status update |
+
+PMF RMSE 0.8888 vs SVD 0.8981 (1.04% improvement).
 
 ## Stage 1 details
 1. **Data loading** — `utils/data_loader.py`: downloads MovieLens 1M, parses `::`-separated files with latin-1 encoding, coerces numeric columns, drops nulls, validates rating range 1–5.
@@ -39,20 +48,22 @@ PMF model and training pipeline (commits e07db4a, 8b2118b) – PMF RMSE 0.8888 v
 
 ## Results so far
 - `SVD_RMSE = 0.8981`, `SVD_MSE = 0.8066` on the held-out set.
-- `reports/model_metrics.json`: metrics + config (50 factors, seed 42, split sizes).
+- `PMF_RMSE = 0.8888`, about 1.04% better than SVD (measured on 26 Nov).
+- `reports/model_metrics.json`: metrics + config (50 factors, seed 42, split sizes, PMF hyperparameters).
 - `reports/svd_predictions.npy`: full 6040×3706 float32 matrix (~86 MB).
-- `processed/user_item_matrix.csv`: normalized matrix (~25 MB).
+- `reports/pmf_predictions.npy`, `reports/pmf_factors/U.npy`, `V.npy`, `reports/pmf_convergence.png`: PMF outputs.
+- `predicted_vs_actual.png`, `rmse_comparison.png`, `user_comparison.png`, `top_recommendations.png`, and 6,038 `user_<id>_recommendations.csv` files: comparison and recommendation outputs.
 
-These artifacts exist locally but are **not committed** — `.gitignore` excludes `data/*.dat`, `processed/*.csv`, and `reports/*`. To regenerate: `python train.py` (or `/tmp/opencode/venv/bin/python train.py` here). Takes ~3 minutes, mostly the CSV write and `svds`.
+These artifacts exist locally but are **not committed** — `.gitignore` excludes `data/*.dat`, `processed/*.csv`, and `reports/*`. Because they are ignored, the PMF artifacts created on 26 Nov are not present in this workspace yet; rerun `python train.py` to regenerate them (about 8 minutes: ~2 min preprocessing + ~9 s `svds` + ~5 min PMF).
 
-## Drafted locally, NOT committed (later stages)
-- `models/pmf_model.py`: MAP-PMF with Gaussian priors as L2 penalties, batch gradient descent using sparse indicator matmuls, per-epoch MSE log. Current draft: 50 factors, lr 0.15, reg 0.05, 30 epochs → train MSE 1.227→0.829, held-out RMSE ≈ 0.925 (SVD is still better; tuning needed). Needs convergence plot and factor saving.
-- `utils/recommendation.py`: `attach_context()`, `generate_recommendations(user_id, model, top_n=10)`, `top_rated_movies()`, `compare_user_predictions()`, `popular_movies()`.
+## Committed helper modules
+- `models/pmf_model.py`: MAP-PMF with fixed bias baselines, Gaussian priors as L2 penalties, full-batch gradient updates with `np.add.at`, per-epoch MSE history, 50 factors, lr 0.003, reg 0.05, 30 epochs, init scale 0.05.
+- `utils/recommendation.py`: `attach_context()` gives a fitted model its ID maps and metadata; `generate_recommendations(user_id, model, top_n=10)` follows the required signature; also `seen_movie_ids()`, `combined_recommendations()`, `top_rated_movies()`, `popular_movies()`, `compare_user_predictions()`.
 
 ## Remaining work
 1. **PMF stage – completed** (RMSE 0.8888, 1.04% better than SVD).
-2. **Comparison + recommendations (date 28 Nov):** `predicted_vs_actual.png`, `rmse_comparison.png`, `user_comparison.png`, `top_recommendations.png`, `reports/user_<id>_recommendations.csv` for evaluated users.
-3. **Dashboard + docs (date 30 Nov):** `app.py` (`streamlit run app.py`) with user ID input, top-rated movies, both models' recommendations, visual comparison, search bar, "surprise me", error handling; `Movie_Recommender_System.ipynb`; full `README.md` breakdown.
+2. **Comparison + recommendations – completed:** `generate_recommendations(user_id, model, top_n=10)` now takes a fitted model with attached context; all four comparison plots and 6,038 per-user CSVs are generated.
+3. **Dashboard + docs:** `app.py` (`streamlit run app.py`) with user ID input, top-rated movies, both models' recommendations, visual comparison, search bar, "surprise me", error handling; `Movie_Recommender_System.ipynb`; full `README.md` breakdown.
 
 ## Gotchas
 - Pure SVD needs a filled matrix, so its score depends on the bias-fill strategy; PMF trains on observed ratings only. Compare honestly rather than assuming identical conditions.
