@@ -63,7 +63,7 @@ These artifacts exist locally but are **not committed** — `.gitignore` exclude
 ## Remaining work
 1. **PMF stage – completed** (RMSE 0.8888, 1.04% better than SVD).
 2. **Comparison + recommendations – completed:** `generate_recommendations(user_id, model, top_n=10)` now takes a fitted model with attached context; all four comparison plots and 6,038 per-user CSVs are generated.
-3. **Dashboard + docs:** `app.py` (`streamlit run app.py`) with user ID input, top-rated movies, both models' recommendations, visual comparison, search bar, "surprise me", error handling; `Movie_Recommender_System.ipynb`; full `README.md` breakdown.
+3. **Dashboard + docs – completed:** `app.py` (`streamlit run app.py`) with user ID input, top-rated movies, both models' recommendations, visual comparison, search bar, "surprise me", error handling, and popularity fallback; `Movie_Recommender_System.ipynb` mirrors the pipeline; `README.md` documents the problem, method, results, structure, setup, and limitations. App smoke-tested with Streamlit AppTest (no exceptions; user ID and search updates work).
 
 ## Gotchas
 - Pure SVD needs a filled matrix, so its score depends on the bias-fill strategy; PMF trains on observed ratings only. Compare honestly rather than assuming identical conditions.
