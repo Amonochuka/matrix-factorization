@@ -110,7 +110,10 @@ def show_search(user_id: int, data, svd, pmf) -> None:
         return
     user_row = data.user_index[user_id]
     first_movie = int(matches.iloc[0]["movie_id"])
-    movie_column = data.movie_index[first_movie]
+    movie_column = data.movie_index.get(first_movie)
+    if movie_column is None:
+        st.sidebar.info("Selected movie not in training set (no ratings).")
+        return
     st.sidebar.caption(
         f"Predicted for you: SVD {float(svd.predictions[user_row, movie_column]):.2f}, "
         f"PMF {float(pmf.predictions[user_row, movie_column]):.2f}."

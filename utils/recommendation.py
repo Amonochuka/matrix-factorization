@@ -60,6 +60,13 @@ def seen_movie_ids(ratings: pd.DataFrame, user_id: int) -> set[int]:
     return set(ratings.loc[mask, "movie_id"].astype(int))
 
 
+def _fill_missing_title_genres(merged: pd.DataFrame, movies_dict: dict[int, str], genres_dict: dict[int, str]) -> pd.DataFrame:
+    """Fill NaN title/genres from the shared movies dict after a combined merge."""
+    merged["title"] = merged["title"].fillna(merged["movie_id"].map(movies_dict).fillna(""))
+    merged["genres"] = merged["genres"].fillna(merged["movie_id"].map(genres_dict).fillna(""))
+    return merged
+
+
 def combined_recommendations(user_id, svd_model, pmf_model, top_n: int = 10) -> pd.DataFrame:
     """Merge both models' top lists for one user into a single ranked table."""
     svd = generate_recommendations(user_id, svd_model, top_n)
@@ -75,6 +82,11 @@ def combined_recommendations(user_id, svd_model, pmf_model, top_n: int = 10) -> 
     ].max(axis=1)
     merged = merged.nlargest(top_n, "rank_score").drop(columns="rank_score")
     merged.insert(0, "rank", np.arange(1, len(merged) + 1))
+    merged = _fill_missing_title_genres(
+        merged,
+        svd_model.title_by_id,
+        svd_model.genres_by_id,
+    )
     return merged[
         [
             "rank",

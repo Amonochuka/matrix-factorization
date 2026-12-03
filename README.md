@@ -37,7 +37,7 @@ A streaming platform has a huge user–movie ratings table that is almost entire
 
 **PMF** (`models/pmf_model.py`)
 - MAP formulation: Gaussian priors on latent factors become L2 penalties; rating noise is implicit in the squared error.
-- Trains only on observed ratings with the baselines held fixed, using full-batch gradient updates (`np.add.at`) and learning-rate decay `lr / sqrt(epoch)`.
+- Trains only on observed ratings with the baselines held fixed, using full-batch gradient updates (`np.add.at`) and a **fixed** learning rate.
 - Configuration: 50 factors, learning rate 0.003, regularization 0.05, 30 epochs, initialization scale 0.05, seed 42.
 - `history` logs mean squared error at every epoch, which drives the convergence plot.
 
